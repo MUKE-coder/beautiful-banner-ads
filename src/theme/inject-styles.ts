@@ -1,8 +1,10 @@
 import { cssSource } from "./css-source";
 import { VERSION } from "../version";
 
-const STYLE_TAG_ID = "bba-injected-styles";
-const STYLE_TAG_VERSION_ATTR = "data-bba-version";
+/** Id of the injected tag. `<BannerStyles />` renders the same id so the
+ *  runtime injector sees an SSR-rendered sheet and stays out of the way. */
+export const STYLE_TAG_ID = "bba-injected-styles";
+export const STYLE_TAG_VERSION_ATTR = "data-bba-version";
 
 let injected = false;
 

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { BannerAd } from "../components/BannerAd";
 
@@ -58,14 +58,14 @@ describe("BannerAd", () => {
     expect(screen.getByRole("complementary")).toHaveAttribute("data-bba-size", "lg");
   });
 
-  it("dismissible renders the close button which removes the banner", () => {
+  it("dismissible renders the close button which removes the banner", async () => {
     const onClose = vi.fn();
     render(
       <BannerAd id="g" title="dismiss me" dismissible onClose={onClose} />,
     );
     fireEvent.click(screen.getByRole("button", { name: "Dismiss ad" }));
     expect(onClose).toHaveBeenCalledWith(expect.objectContaining({ id: "g", type: "BannerAd" }));
-    expect(screen.queryByRole("complementary")).toBeNull();
+    await waitFor(() => expect(screen.queryByRole("complementary")).toBeNull());
   });
 
   it("populates from a config object alone (no direct props needed)", () => {

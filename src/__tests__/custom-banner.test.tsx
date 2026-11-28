@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { CustomBanner } from "../primitives/CustomBanner";
 
@@ -79,7 +79,7 @@ describe("CustomBanner", () => {
     });
   });
 
-  it("renders Close button when dismissible and removes the banner on click", () => {
+  it("renders Close button when dismissible and removes the banner on click", async () => {
     const onClose = vi.fn();
     render(
       <CustomBanner id="ad-4" dismissible onClose={onClose}>
@@ -91,7 +91,33 @@ describe("CustomBanner", () => {
     );
     const close = screen.getByRole("button", { name: "Dismiss ad" });
     fireEvent.click(close);
+    // onClose fires at the moment of the click, not after the exit animation,
+    // so analytics record when the visitor actually acted.
     expect(onClose).toHaveBeenCalledWith(expect.objectContaining({ id: "ad-4" }));
+    // Inline banners do not animate by default, so this one is gone at once.
+    await waitFor(() => expect(screen.queryByRole("complementary")).toBeNull());
+  });
+
+  it("plays an exit animation before unmounting when one is requested", async () => {
+    render(
+      <CustomBanner id="ad-4c" dismissible animation="fade">
+        <CustomBanner.Title>Fade me out</CustomBanner.Title>
+        <CustomBanner.Close />
+      </CustomBanner>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Dismiss ad" }));
+    expect(screen.getByRole("complementary")).toHaveAttribute("data-bba-anim-phase", "exit");
+    await waitFor(() => expect(screen.queryByRole("complementary")).toBeNull());
+  });
+
+  it("unmounts immediately on dismiss when animation is off", () => {
+    render(
+      <CustomBanner id="ad-4b" dismissible animation={false}>
+        <CustomBanner.Title>Dismiss me</CustomBanner.Title>
+        <CustomBanner.Close />
+      </CustomBanner>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Dismiss ad" }));
     expect(screen.queryByRole("complementary")).toBeNull();
   });
 

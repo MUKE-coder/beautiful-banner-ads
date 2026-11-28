@@ -1,8 +1,8 @@
-import { forwardRef, type ForwardedRef, type ReactNode } from "react";
-import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
+import { forwardRef, type ForwardedRef } from "react";
 import { CustomBanner, type CustomBannerProps } from "../primitives/CustomBanner";
 import type { CTA, MediaSpec } from "../types/ad";
 import { cn } from "../utils/cn";
+import { MediaRenderer, isDev } from "./media-renderer";
 
 export interface MediaBannerProps
   extends Omit<CustomBannerProps, "children" | "componentType"> {
@@ -11,95 +11,18 @@ export interface MediaBannerProps
   eyebrow?: string;
   finePrint?: string;
   cta?: CTA;
-  /** Hero media — image, video, GIF, or inline/external SVG. Required. */
+  /**
+   * Hero media — image, video, GIF, or inline/external SVG. Required.
+   * Give `width` + `height` (or `aspectRatio`) so the slot is reserved
+   * before the asset loads and the page never jumps.
+   */
   media: MediaSpec;
-}
-
-function isDev(): boolean {
-  return typeof process !== "undefined" && process.env?.["NODE_ENV"] !== "production";
-}
-
-function MediaRenderer({ media }: { media: MediaSpec }): ReactNode {
-  const reducedMotion = usePrefersReducedMotion();
-
-  if (media.type === "svg") {
-    if (media.svg) {
-      return (
-        <span
-          className="bba-banner-media__svg"
-          aria-hidden={media.alt ? undefined : true}
-          {...(media.alt ? { role: "img", "aria-label": media.alt } : {})}
-          dangerouslySetInnerHTML={{ __html: media.svg }}
-        />
-      );
-    }
-    if (media.src) {
-      return (
-        <img
-          src={media.src}
-          alt={media.alt ?? ""}
-          className="bba-banner-media__svg"
-          loading="lazy"
-        />
-      );
-    }
-    if (isDev()) {
-      console.warn(
-        "[beautiful-banner-ads] <MediaBanner> media.type='svg' needs either `svg` (inline markup) or `src`.",
-      );
-    }
-    return null;
-  }
-
-  if (media.type === "image" || media.type === "gif") {
-    if (!media.src) {
-      if (isDev()) {
-        console.warn(`[beautiful-banner-ads] <MediaBanner> media.type='${media.type}' requires \`src\`.`);
-      }
-      return null;
-    }
-    return (
-      <img
-        src={media.src}
-        alt={media.alt ?? ""}
-        className="bba-banner-media__img"
-        loading="lazy"
-      />
-    );
-  }
-
-  if (media.type === "video") {
-    if (!media.src) {
-      if (isDev()) {
-        console.warn("[beautiful-banner-ads] <MediaBanner> media.type='video' requires `src`.");
-      }
-      return null;
-    }
-    if (reducedMotion && media.poster) {
-      return (
-        <img
-          src={media.poster}
-          alt={media.alt ?? ""}
-          className="bba-banner-media__video-poster"
-          loading="lazy"
-        />
-      );
-    }
-    return (
-      <video
-        src={media.src}
-        poster={media.poster}
-        autoPlay={!reducedMotion && (media.autoplay ?? true)}
-        loop={media.loop ?? true}
-        muted={media.muted ?? true}
-        playsInline
-        className="bba-banner-media__video"
-        {...(media.alt ? { "aria-label": media.alt } : { "aria-hidden": true })}
-      />
-    );
-  }
-
-  return null;
+  /**
+   * Let the media fill the whole unit, edge to edge, with no padding and
+   * no text beside it — a bought display creative where the artwork *is*
+   * the ad. Pair with `href` to make the whole thing one click target.
+   */
+  fullBleed?: boolean;
 }
 
 function MediaBannerInner(
@@ -113,8 +36,10 @@ function MediaBannerInner(
     finePrint,
     cta,
     media,
+    fullBleed,
     config,
     className,
+    unstyled,
     ...customProps
   } = props;
 
@@ -134,7 +59,12 @@ function MediaBannerInner(
       ref={forwardedRef}
       componentType="MediaBanner"
       config={config}
-      className={cn("bba-banner-media", className)}
+      unstyled={unstyled}
+      className={cn(
+        !unstyled && "bba-banner-media",
+        !unstyled && fullBleed && "bba-banner-media--bleed",
+        className,
+      )}
       {...customProps}
     >
       {mergedMedia && (

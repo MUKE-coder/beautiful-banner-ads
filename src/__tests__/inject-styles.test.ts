@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { __resetInjectStateForTests, injectStyles } from "../theme/inject-styles";
+import { VERSION } from "../version";
 
 describe("injectStyles", () => {
   afterEach(() => {
@@ -19,7 +20,7 @@ describe("injectStyles", () => {
   it("tags the injected element with the package version for debugging", () => {
     injectStyles();
     const tag = document.getElementById("bba-injected-styles");
-    expect(tag?.getAttribute("data-bba-version")).toBe("0.1.0");
+    expect(tag?.getAttribute("data-bba-version")).toBe(VERSION);
   });
 
   it("is idempotent — repeated calls produce a single tag", () => {

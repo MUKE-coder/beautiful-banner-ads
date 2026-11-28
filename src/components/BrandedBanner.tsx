@@ -96,6 +96,7 @@ function BrandedBannerInner(
     className,
     style,
     size,
+    unstyled,
     ...customProps
   } = props;
 
@@ -121,13 +122,18 @@ function BrandedBannerInner(
       ref={forwardedRef}
       componentType="BrandedBanner"
       config={config}
-      className={cn("bba-banner-branded", className)}
-      style={{
-        ...brandVars,
-        background: "var(--bba-brand-gradient)",
-        color: "var(--bba-on-brand)",
-        ...style,
-      }}
+      unstyled={unstyled}
+      className={cn(!unstyled && "bba-banner-branded", className)}
+      style={
+        unstyled
+          ? style
+          : {
+              ...brandVars,
+              background: "var(--bba-brand-gradient)",
+              color: "var(--bba-on-brand)",
+              ...style,
+            }
+      }
       mediaPosition={LAYOUT_TO_MEDIA_POS[mergedLayout]}
       size={mergedSize}
       {...customProps}
@@ -141,14 +147,18 @@ function BrandedBannerInner(
             height={mergedImage.height}
             className="bba-banner-branded__image"
             loading="lazy"
-            style={
-              mergedImage.fit || mergedImage.position
-                ? {
-                    ...(mergedImage.fit ? { objectFit: mergedImage.fit } : null),
-                    ...(mergedImage.position ? { objectPosition: mergedImage.position } : null),
-                  }
-                : undefined
-            }
+            style={{
+              // Pinning the ratio inline reserves the image's box on the
+              // first paint. The width/height attributes alone are not
+              // enough here: the stylesheet sets width/height to auto for
+              // transparent cutouts, which defeats the browser's own
+              // ratio-from-attributes behaviour.
+              ...(mergedImage.width && mergedImage.height
+                ? { aspectRatio: `${mergedImage.width} / ${mergedImage.height}` }
+                : null),
+              ...(mergedImage.fit ? { objectFit: mergedImage.fit } : null),
+              ...(mergedImage.position ? { objectPosition: mergedImage.position } : null),
+            }}
           />
         </CustomBanner.Media>
       )}

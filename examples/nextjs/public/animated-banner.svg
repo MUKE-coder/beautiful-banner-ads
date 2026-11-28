@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 250" width="300" height="250" role="img" aria-label="Animated promo">
+  <rect width="300" height="250" fill="#0B2E2A"/>
+  <g>
+    <circle cx="60" cy="60" r="34" fill="#14524B">
+      <animate attributeName="r" values="34;44;34" dur="3s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="240" cy="200" r="46" fill="#1B6B61" opacity=".7">
+      <animate attributeName="cy" values="200;180;200" dur="4s" repeatCount="indefinite"/>
+    </circle>
+  </g>
+  <g font-family="Inter, system-ui, sans-serif" fill="#F3FBF7">
+    <text x="24" y="104" font-size="26" font-weight="800">Ship faster</text>
+    <text x="24" y="134" font-size="13" opacity=".8">An animated creative, no JS needed.</text>
+  </g>
+  <rect x="24" y="158" width="118" height="34" rx="17" fill="#B6F23D">
+    <animate attributeName="width" values="118;126;118" dur="2.4s" repeatCount="indefinite"/>
+  </rect>
+  <text x="48" y="180" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="700" fill="#0B2E2A">Get started</text>
+</svg>

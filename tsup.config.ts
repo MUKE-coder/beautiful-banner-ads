@@ -4,6 +4,8 @@ import { dirname, resolve } from "node:path";
 
 const CSS_SOURCE_FILE = resolve("src/theme/css-source.ts");
 const CSS_DEST_FILE = resolve("dist/styles.css");
+const CLIENT_ENTRIES = [resolve("dist/index.js"), resolve("dist/index.cjs")];
+const USE_CLIENT = '"use client";';
 
 /**
  * Extract the canonical CSS string from `src/theme/css-source.ts` and write
@@ -29,6 +31,29 @@ async function extractCss(): Promise<void> {
   await writeFile(CSS_DEST_FILE, captured.trim() + "\n");
 }
 
+/**
+ * Re-add the `"use client"` directive to the bundled entry.
+ *
+ * Every component in this package uses hooks, so the public entry is a
+ * client module: without the directive a Next.js App Router page (a Server
+ * Component by default) throws the moment it renders a banner, and the
+ * consumer has to hand-wrap the package in a file of their own.
+ *
+ * It lives in `src/index.ts` too, but the rollup pass that `treeshake: true`
+ * turns on re-emits the chunk and drops module directives — so it is
+ * stamped back on here, where it can be verified.
+ */
+async function addUseClientDirective(): Promise<void> {
+  for (const file of CLIENT_ENTRIES) {
+    const code = await readFile(file, "utf8");
+    if (code.startsWith(USE_CLIENT)) continue;
+    // CJS output opens with its own "use strict" prologue; the client
+    // directive has to come first to still be a directive.
+    await writeFile(file, `${USE_CLIENT}
+${code}`);
+  }
+}
+
 export default defineConfig({
   entry: {
     index: "src/index.ts",
@@ -43,5 +68,8 @@ export default defineConfig({
   target: "es2020",
   external: ["react", "react-dom", "react/jsx-runtime"],
   outDir: "dist",
-  onSuccess: extractCss,
+  onSuccess: async () => {
+    await extractCss();
+    await addUseClientDirective();
+  },
 });

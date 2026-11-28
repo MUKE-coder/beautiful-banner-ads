@@ -41,6 +41,7 @@ function BannerAdInner(
     className,
     style,
     size,
+    unstyled,
     ...customProps
   } = props;
 
@@ -70,7 +71,12 @@ function BannerAdInner(
       componentType="BannerAd"
       size={mergedSize}
       config={config}
-      className={cn("bba-banner-ad", isStrong && "bba-banner-ad--strong", className)}
+      unstyled={unstyled}
+      className={cn(
+        !unstyled && "bba-banner-ad",
+        !unstyled && isStrong && "bba-banner-ad--strong",
+        className,
+      )}
       style={{ ...inlineBg, ...style }}
       {...customProps}
     >

@@ -7,7 +7,7 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
-interface ThemeProviderProps {
+export interface ThemeProviderProps {
   /** Theme mode applied to all banners in the subtree. Default: `"system"`. */
   mode?: ThemeMode;
   children: ReactNode;

@@ -74,3 +74,37 @@ if (typeof window !== "undefined" && typeof window.IntersectionObserver === "und
     value: MockIntersectionObserver,
   });
 }
+
+// Node 24 exposes an experimental global `localStorage` that is *not* usable
+// without `--localstorage-file`, and it shadows the jsdom implementation —
+// leaving `window.localStorage` undefined. Provide an in-memory Storage so
+// the storage adapters are exercised for real in tests.
+function createMemoryStorage(): Storage {
+  const map = new Map<string, string>();
+  return {
+    get length() {
+      return map.size;
+    },
+    clear: () => map.clear(),
+    getItem: (key: string) => map.get(key) ?? null,
+    key: (index: number) => Array.from(map.keys())[index] ?? null,
+    removeItem: (key: string) => void map.delete(key),
+    setItem: (key: string, value: string) => void map.set(key, String(value)),
+  } as Storage;
+}
+
+for (const kind of ["localStorage", "sessionStorage"] as const) {
+  let usable = false;
+  try {
+    usable = typeof window !== "undefined" && !!window[kind] && typeof window[kind].setItem === "function";
+  } catch {
+    usable = false;
+  }
+  if (!usable) {
+    Object.defineProperty(window, kind, {
+      writable: true,
+      configurable: true,
+      value: createMemoryStorage(),
+    });
+  }
+}

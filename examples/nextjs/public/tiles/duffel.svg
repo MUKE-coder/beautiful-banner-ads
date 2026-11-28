@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="300" height="300" role="img" aria-label="duffel bag">
+  <rect width="300" height="300" fill="#F4F6F8"/>
+  <ellipse cx="150" cy="248" rx="86" ry="14" fill="#0E1726" opacity=".10"/>
+  <rect x="78" y="60" width="144" height="170" rx="28" fill="#1A1F26"/>
+  <rect x="96" y="86" width="108" height="100" rx="10" fill="#404B57" opacity=".9"/>
+  <circle cx="150" cy="178" r="21" fill="#F4F6F8" opacity=".85"/>
+  <circle cx="150" cy="178" r="11" fill="#1A1F26"/>
+</svg>

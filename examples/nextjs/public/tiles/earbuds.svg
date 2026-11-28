@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="300" height="300" role="img" aria-label="earbuds">
+  <rect width="300" height="300" fill="#F4F6F8"/>
+  <ellipse cx="150" cy="248" rx="86" ry="14" fill="#0E1726" opacity=".10"/>
+  <rect x="78" y="68" width="144" height="160" rx="18" fill="#0E1726"/>
+  <rect x="96" y="94" width="108" height="90" rx="10" fill="#49D6B0" opacity=".9"/>
+  <circle cx="150" cy="176" r="21" fill="#F4F6F8" opacity=".85"/>
+  <circle cx="150" cy="176" r="11" fill="#0E1726"/>
+</svg>
